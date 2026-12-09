@@ -77,7 +77,7 @@ code{font:13px/1.4 Consolas,ui-monospace,monospace;color:var(--rose);overflow-wr
 <body>
 <section class="band"><div class="wrap">
   <h1>Organized Preferences</h1>
-  <p class="lede">A tooltip on every setting, plus an opt-in layout that groups the General page into collapsible boxes. It sits next to the existing code: the page arrays stay as they are, and <b>Classic</b> remains the default. Flip the switch and hover any setting.</p>
+  <p class="lede">A tooltip on every setting, plus a new layout that groups the General page into collapsible boxes. It sits next to the existing code: the page arrays stay as they are, and <b>Spiffy</b> is the default. Flip the switch and hover any setting.</p>
   <p class="note"><b>About the look:</b> the dark colours are only my own preference for this page. The proposal doesn't touch KoLmafia's themes or defaults, or the width of its Preferences window. The mock-up is drawn wide because most people will read this in a full-width browser. The General page here is a proof of concept for the whole approach.</p>
   <p class="note">This plan was reviewed against a published <a href="rubric" style="color:var(--rose)">requirements rubric</a> before any code. Written with AI assistance (Claude Opus 5.5) under the direction of a professional developer of legacy WPF and .NET desktop applications.</p>
 
@@ -96,7 +96,7 @@ code{font:13px/1.4 Consolas,ui-monospace,monospace;color:var(--rose);overflow-wr
         <div class="switch" role="radiogroup" aria-label="Preferences layout">
           <span>Layout:</span>
           <label><input type="radio" name="layout" id="lyClassic" value="classic"> Classic</label>
-          <label><input type="radio" name="layout" id="lyOrganized" value="organized" checked> Organized</label>
+          <label><input type="radio" name="layout" id="lyOrganized" value="organized" checked> Spiffy</label>
         </div>
         <div class="sep">General</div>
         <div id="rows"></div>
@@ -110,7 +110,7 @@ code{font:13px/1.4 Consolas,ui-monospace,monospace;color:var(--rose);overflow-wr
 <section class="band"><div class="wrap cols">
   <div><h2>What changes</h2><ul>
     <li><b>Tooltips (first PR):</b> every General checkbox gets one, ending with its default. They appear in both layouts.</li>
-    <li><b>Organized layout (later PR):</b> boxes, single-word titles, a divider and clearer labels (for example "Adventure Tab: …"), only for people who choose it.</li>
+    <li><b>Spiffy layout (later PR):</b> boxes, single-word titles, a divider and clearer labels (for example "Adventure Tab: …"), only for people who choose it.</li>
     <li><b>Classic:</b> today's page. The new layout code doesn't run.</li></ul></div>
   <div><h2>What stays put</h2><ul>
     <li>Every page's <code>String[][]</code> array, its order and its gaps.</li>
@@ -128,11 +128,11 @@ code{font:13px/1.4 Consolas,ui-monospace,monospace;color:var(--rose);overflow-wr
   <div class="scroll"><table>
     <thead><tr><th>File</th><th>Change</th><th>Lines</th><th>PR</th></tr></thead>
     <tbody>
-      <tr><td><code>OptionsPanel.setOptions</code></td><td>Look up the tooltip, guarded so any error leaves the page as it is today. Later, call the decorator when Organized is on.</td><td class="n">~10, then ~10 more</td><td>1, then 2</td></tr>
+      <tr><td><code>OptionsPanel.setOptions</code></td><td>Look up the tooltip, guarded so any error leaves the page as it is today. Later, call the decorator when Spiffy is on.</td><td class="n">~10, then ~10 more</td><td>1, then 2</td></tr>
       <tr><td><code>KoLConstants</code></td><td>Version constant for the new data file, as PR #3549 did</td><td class="n">1</td><td>1</td></tr>
       <tr><td><code>DataFileMechanicsTest</code></td><td>Register the new data file</td><td class="n">1</td><td>1</td></tr>
-      <tr><td><code>defaults.txt</code></td><td><code>preferencesLayout</code>, default <code>classic</code></td><td class="n">1</td><td>2</td></tr>
-      <tr><td><code>OptionsFrame</code></td><td>The Classic | Organized switch, using <code>PreferenceButtonGroup</code></td><td class="n">~3</td><td>2</td></tr>
+      <tr><td><code>defaults.txt</code></td><td><code>preferencesLayout</code>, default <code>organized</code> (shown as Spiffy)</td><td class="n">1</td><td>2</td></tr>
+      <tr><td><code>OptionsFrame</code></td><td>The Classic | Spiffy switch, using <code>PreferenceButtonGroup</code></td><td class="n">~3</td><td>2</td></tr>
     </tbody></table></div>
   <p class="note">New files: <code>settingtips.txt</code> (tooltip text, keyed like <code>defaults.txt</code>), <code>SettingTips</code> (reads it), <code>SettingTipFormatter</code> (escapes it with <code>CharacterEntities.escape</code>), <code>SettingDecor</code> (groups, later PR), and tests.</p>
 </div></section>
