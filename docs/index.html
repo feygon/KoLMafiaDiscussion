@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Organized Preferences</title>
+<style>
+/* VOICE work: a proposal to the KoLmafia maintainers
+   IDEA the real Preferences window, working, with a Classic | Organized switch you can flip
+   PICTURE a faithful mock of Preferences → General in FlatLaf, live checkboxes, hover tooltips, collapsible shadowed boxes
+   COLOUR plum-black ground (night desk), white ink, rose accent, dusk support; window in FlatLaf Darcula or Light
+   TYPE system fonts only (no Google Fonts, so opening the page contacts no third party)
+   LAYOUT title across the top, window full width beneath it; below, three short bands: changes, failures, questions */
+:root{color-scheme:dark;--bg:#1a0f1f;--ink:#f4eef6;--soft:#c9bccf;--rose:#ff8fa3;--dusk:#8f7aa8;--line:#3a2a40;--panel:#241629}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:300 clamp(34px,5vw,52px)/1.05 "Segoe UI",system-ui,-apple-system,sans-serif;letter-spacing:-.02em;margin:0 0 10px}
+.lede{color:var(--soft);max-width:68ch;margin:0}
+h2{font:600 24px/1.2 "Segoe UI",system-ui,-apple-system,sans-serif;margin:0 0 14px}
+.note{font-size:13px;color:var(--soft);margin-top:12px}
+/* window */
+.win{--w-bg:#3c3f41;--w-ink:#bbbbbb;--w-head:#2b2b2b;--w-edge:#555;--w-sel:#2f65ca;--w-box:#45494a;--w-shadow:rgba(0,0,0,.55);--w-tip:#4b4d4d;--w-sep:#6a6a6a;--w-chk:#43494a;--w-on:#4a88c7;
+ background:var(--w-bg);color:var(--w-ink);border:1px solid var(--w-edge);border-radius:8px;overflow:hidden;font:13px/1.4 "Segoe UI",Tahoma,system-ui,sans-serif;box-shadow:0 18px 40px rgba(0,0,0,.45);margin-top:22px}
+.win.light{--w-bg:#f2f2f2;--w-ink:#1f1f1f;--w-head:#ffffff;--w-edge:#c9c9c9;--w-sel:#2675bf;--w-box:#fbfbfb;--w-shadow:rgba(0,0,0,.18);--w-tip:#fdfdfd;--w-sep:#9a9a9a;--w-chk:#ffffff;--w-on:#2675bf}
+.bar{display:flex;align-items:center;gap:10px;background:var(--w-head);padding:6px 10px;border-bottom:1px solid var(--w-edge);flex-wrap:wrap}
+.bar b{font-weight:400}
+.bar .sp{flex:1}
+.look{display:flex;gap:4px}
+.look button{font:inherit;color:inherit;background:transparent;border:1px solid var(--w-edge);border-radius:4px;padding:2px 8px;cursor:pointer}
+.look button[aria-pressed=true]{background:var(--w-sel);color:#fff;border-color:var(--w-sel)}
+.menu{display:flex;gap:14px;padding:4px 10px;border-bottom:1px solid var(--w-edge);flex-wrap:wrap}
+.body{display:grid;grid-template-columns:150px minmax(0,1fr)}
+.tree{border-right:1px solid var(--w-edge);padding:6px 0;background:var(--w-head)}
+.tree div{padding:1px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tree .on{background:var(--w-sel);color:#fff}
+.pane{padding:12px 16px 18px;position:relative}
+.switch{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.switch label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.sep{display:flex;align-items:center;gap:10px;margin:12px 0 10px;color:var(--w-sep)}
+.sep::after{content:"";flex:1;border-top:1px solid var(--w-sep)}
+.row{display:flex;align-items:flex-start;gap:8px;padding:4px 4px;border-radius:4px;cursor:pointer}
+.row:hover,.row:focus-within{background:color-mix(in srgb,var(--w-sel) 18%,transparent)}
+.row input{margin:2px 0 0;accent-color:var(--w-on);width:15px;height:15px;flex:none}
+.gap{height:14px}
+.box{background:var(--w-box);border:1px solid var(--w-edge);border-radius:6px;box-shadow:3px 4px 10px var(--w-shadow);margin:0 0 12px}
+.box>button{all:unset;display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;padding:6px 10px;cursor:pointer;font-weight:600}
+.box>button:focus-visible{outline:2px solid var(--w-sel)}
+.box>button .n{font-weight:400;opacity:.7}
+.chev{display:inline-block;transition:transform .15s}
+.box.shut .chev{transform:rotate(-90deg)}
+.box .in{padding:0 8px 8px;border-top:1px solid var(--w-edge)}
+.box.shut .in{display:none}
+.tip{position:absolute;z-index:5;max-width:320px;background:var(--w-tip);color:var(--w-ink);border:1px solid var(--w-edge);border-radius:4px;padding:7px 9px;box-shadow:0 4px 12px var(--w-shadow);pointer-events:none;font-size:13px}
+.tip b{font-weight:600}
+.tip .d{display:block;margin-top:4px;opacity:.8}
+/* lower bands */
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.cols p,.cols li{color:var(--soft)}
+.cols ul{padding-left:18px;margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--soft);font-weight:600}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--rose)}
+code{font:13px/1.4 Consolas,ui-monospace,monospace;color:var(--rose);overflow-wrap:anywhere}
+.ask{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:q}
+.ask div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.ask strong{display:block;margin-bottom:6px;color:var(--ink)}
+.ask p{margin:0;color:var(--soft)}
+@media(max-width:900px){.cols,.ask{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.body{grid-template-columns:minmax(0,1fr)}.tree{display:none}.menu{display:none}table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.chev{transition:none}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <h1>Organized Preferences</h1>
+  <p class="lede">A tooltip on every setting, plus an opt-in layout that groups the General page into collapsible boxes. It sits next to the existing code: the page arrays stay as they are, and <b>Classic</b> remains the default. Flip the switch and hover any setting.</p>
+  <p class="note"><b>About the look:</b> the dark colours are only my own preference for this page. The proposal doesn't touch KoLmafia's themes or defaults, or the width of its Preferences window. The mock-up is drawn wide because most people will read this in a full-width browser. The General page here is a proof of concept for the whole approach.</p>
+  <p class="note">This plan was reviewed against a published <a href="rubric" style="color:var(--rose)">requirements rubric</a> before any code. Written with AI assistance (Claude Opus 5.5) under the direction of a professional developer of legacy WPF and .NET desktop applications.</p>
+
+  <div class="win" id="win">
+    <div class="bar"><b>Preferences</b><span class="sp"></span>
+      <span class="look" role="group" aria-label="Window look">
+        <button type="button" id="lkDark" aria-pressed="true">FlatLaf Dark</button>
+        <button type="button" id="lkLight" aria-pressed="false">FlatLaf Light</button>
+      </span></div>
+    <div class="menu"><span>General</span><span>Tools</span><span>People</span><span>Travel</span><span>Quests</span><span>Scripts</span><span>Window</span><span>Help</span></div>
+    <div class="body">
+      <div class="tree" aria-hidden="true">
+        <div class="on">General</div><div>&nbsp;- Item Acquisition</div><div>&nbsp;- Maximizer</div><div>&nbsp;- Session Logs</div><div>&nbsp;- Connection Options</div><div>&nbsp;- Extra Debugging</div><div>&nbsp;- External Programs</div><div>Look &amp; Feel</div><div>&nbsp;- Main Interface</div><div>&nbsp;- Chat Options</div><div>&nbsp;- Relay Browser</div><div>&nbsp;- Text Colors</div><div>Automation</div><div>&nbsp;- In Ronin</div><div>&nbsp;- After Ronin</div><div>&nbsp;- Always</div><div>&nbsp;- Daily Deeds</div><div>Script Buttons</div><div>Bookmarks</div><div>SVN</div><div>Git</div>
+      </div>
+      <div class="pane" id="pane">
+        <div class="switch" role="radiogroup" aria-label="Preferences layout">
+          <span>Layout:</span>
+          <label><input type="radio" name="layout" id="lyClassic" value="classic"> Classic</label>
+          <label><input type="radio" name="layout" id="lyOrganized" value="organized" checked> Organized</label>
+        </div>
+        <div class="sep">General</div>
+        <div id="rows"></div>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+    </div>
+  </div>
+  <p class="note">HTML mock-up of KoLmafia r29430. Checkbox states are KoLmafia's defaults. Tooltip text comes from reading each setting's code, cited in the research notes. Keyboard: Tab to a setting to see its tooltip, as Ctrl+F1 does in Swing.</p>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+  <div><h2>What changes</h2><ul>
+    <li><b>Tooltips (first PR):</b> every General checkbox gets one, ending with its default. They appear in both layouts.</li>
+    <li><b>Organized layout (later PR):</b> boxes, single-word titles, a divider and clearer labels (for example "Adventure Tab: …"), only for people who choose it.</li>
+    <li><b>Classic:</b> today's page. The new layout code doesn't run.</li></ul></div>
+  <div><h2>What stays put</h2><ul>
+    <li>Every page's <code>String[][]</code> array, its order and its gaps.</li>
+    <li>Save and Cancel: checkboxes keep their row numbers, so each still saves to the right setting.</li>
+    <li>Your formatting, names and style. Nothing is tidied while we're there.</li></ul></div>
+  <div><h2>If something breaks</h2><ul>
+    <li><b>Defensive by design:</b> our code checks before it acts, and any failure leaves KoLmafia behaving exactly as it does unmodified. It's idempotent: rebuilding a page, running the hook again, or switching back to Classic never stacks changes or leaves a half-changed page.</li>
+    <li>Renamed or removed setting: our entry is ignored, and a unit test flags it.</li>
+    <li>New checkbox with no entry: it shows up plain, in your order.</li>
+    <li>Any error while building the organized layout: you get the Classic page and one log line.</li></ul></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Changes to existing files</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>File</th><th>Change</th><th>Lines</th><th>PR</th></tr></thead>
+    <tbody>
+      <tr><td><code>OptionsPanel.setOptions</code></td><td>Look up the tooltip, guarded so any error leaves the page as it is today. Later, call the decorator when Organized is on.</td><td class="n">~10, then ~10 more</td><td>1, then 2</td></tr>
+      <tr><td><code>KoLConstants</code></td><td>Version constant for the new data file, as PR #3549 did</td><td class="n">1</td><td>1</td></tr>
+      <tr><td><code>DataFileMechanicsTest</code></td><td>Register the new data file</td><td class="n">1</td><td>1</td></tr>
+      <tr><td><code>defaults.txt</code></td><td><code>preferencesLayout</code>, default <code>classic</code></td><td class="n">1</td><td>2</td></tr>
+      <tr><td><code>OptionsFrame</code></td><td>The Classic | Organized switch, using <code>PreferenceButtonGroup</code></td><td class="n">~3</td><td>2</td></tr>
+    </tbody></table></div>
+  <p class="note">New files: <code>settingtips.txt</code> (tooltip text, keyed like <code>defaults.txt</code>), <code>SettingTips</code> (reads it), <code>SettingTipFormatter</code> (escapes it with <code>CharacterEntities.escape</code>), <code>SettingDecor</code> (groups, later PR), and tests.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Questions for you</h2>
+  <div class="ask">
+    <div><strong>The data file</strong><p>Tooltips are keyed by setting name in <code>settingtips.txt</code>, next to <code>defaults.txt</code>, with a small reader like <code>CupOf13sDatabase</code>. The page arrays already list each control by its setting name, so one lookup finds every tooltip, with no per-control code. Shout if you see a problem with that.</p></div>
+    <div><strong>Annotations, or data only?</strong><p>Grouping can be annotated fields in our own class, or plain lines in the data file. KoLmafia has no custom annotations yet, so this is your call.</p></div>
+    <div><strong>Where should the switch live?</strong><p>Top of General, as shown, or under Look &amp; Feel?</p></div>
+  </div>
+</div></section>
+
+<script>
+{
+const R=[
+ ["showAllRequests","Show all requests in a mini-browser window",0,"Browser","Opens every page KoLmafia loads in a small browser window, so you can follow along while it adventures for you."],
+ ["showExceptionalRequests","Automatically load 'click here to load in relay browser' in mini-browser",0,"Browser","When automation stops on a page that needs your attention, KoLmafia opens that page in the mini-browser for you."],
+ ["useZoneComboBox","Use zone selection instead of adventure name filter",0,"Interface","On the Adventure tab, pick locations from a zone dropdown instead of typing to filter the list. Takes effect after you log out and back in.","Adventure Tab: Use zone selection instead of adventure name filter"],
+ ["cacheMallSearches","Cache mall search terms in mall search interface",0,"Interface","The mall search box becomes a dropdown that remembers what you've searched for, until KoLmafia closes."],
+ ["permitScriptNotify","Allow scripts to send a one-time thank you message to the author",1,"Interface","Scripts can ask to send their author one automatic in-game message the first time you run them. Turn off to block these."],
+ ["saveSettingsOnSet","Save options to disk whenever they change",1,"Interface","Writes each settings change to disk immediately, so a crash can't lose it."],
+ ["removeMalignantEffects","Auto-remove malignant status effects",0,"Buffs","Whenever KoLmafia restores HP, it first removes Beaten Up, the five Poisoned effects, Amnesia, Cunctatitis and Tetanus. This can use up items, MP or hot tub soaks."],
+ ["switchEquipmentForBuffs","Allow equipment changing when casting buffs",0,"Buffs","Before casting buffs, temporarily puts on gear that lowers their MP cost."],
+ ["allowNonMoodBurning","Cast buffs not defined in moods during buff balancing",1,"Buffs","When KoLmafia spends spare MP on buffs after adventures, it also casts buffs that aren't in your current mood. Thresholds: **Adventure tab → HP/MP Usage**."],
+ ["allowSummonBurning","Cast summoning skills during buff balancing",1,"Buffs","While spending spare MP after adventures, also casts your daily summoning skills, such as Pastamastery."],
+ ["restUsingChateau","Rest in the Chateau Mantegna rather than at your dwelling",1,"Buffs","When KoLmafia rests for you, it uses your Chateau Mantegna, if you have one, instead of your campground."],
+ ["odeBuffbotCheck","Give ode warning if you can get buffbot Ode buff",0,"Buffs","Once you're out of Ronin, warns before drinking without Ode to Booze, because a buffbot could cast it for you."],
+ ["requireSewerTestItems","Require appropriate test items to adventure in clan sewers",0,"Clan","Won't adventure in your clan's Hobopolis sewers unless you have a gatorskin umbrella, a hobo code binder, a sewer wad, an ooze-o, unfortunate dumplings and 3 oils of oiliness. It fetches any it can."],
+ ["sharePriceData","Share recent Mall price data with other users",1,"Mall","At logout, sends the mall prices KoLmafia saw this session to kolmafia.us. At login, fetches everyone's shared prices for price estimates."],
+ ["showIgnoringStorePrices","Show prices in stores ignoring you",0,"Mall","Mall results keep showing stores whose owners have put you on their ignore list, even though you can't buy from them."],
+ ["dontStopForCounters","Don't stop automation when counters expire",0,"Automation","Keeps automatic adventuring going when a turn counter runs out, such as the Spookyraven Lights Out counter."],
+ ["stopForFixedWanderer","Stop automation, or show relay warning, when Wandering monsters with fixed turn are due",0,"Automation","Stops automation, or warns in the relay browser, when a monster set to return on a fixed turn (Digitized, Enamorang) is due."],
+ ["stopForUltraRare","Stop automation when encountering an Ultra-Rare monster",1,"Automation","Stops automatic adventuring when you meet an ultra-rare monster, so you can deal with it yourself."]
+];
+const GAPS=new Set([1,5,11,12,14]);
+const GROUPS=["Browser","Interface","Buffs","Clan","Mall","Automation"];
+const state={layout:"organized",shut:{},on:Object.fromEntries(R.map(r=>[r[0],!!r[2]]))};
+try{const s=JSON.parse(localStorage.getItem("orgPrefs")||"null");if(s){Object.assign(state.shut,s.shut||{});if(s.layout)state.layout=s.layout}}catch(e){}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=t=>t.split("**").map((p,i)=>i%2?"<b>"+esc(p)+"</b>":esc(p)).join("");
+const row=(r,i)=>`<label class="row" data-i="${i}"><input type="checkbox" id="cb-${r[0]}" data-k="${r[0]}" ${state.on[r[0]]?"checked":""}><span>${esc(state.layout==="organized"&&r[5]?r[5]:r[1])}</span></label>`;
+const rows=document.getElementById("rows"),tip=document.getElementById("tip"),pane=document.getElementById("pane");
+function render(){
+  if(state.layout==="classic"){
+    rows.innerHTML=R.map((r,i)=>row(r,i)+(GAPS.has(i)?'<div class="gap"></div>':"")).join("");
+  }else{
+    rows.innerHTML=GROUPS.map(g=>{const items=R.map((r,i)=>[r,i]).filter(([r])=>r[3]===g);const shut=state.shut[g];
+      return `<div class="box${shut?" shut":""}"><button type="button" aria-expanded="${!shut}" data-g="${g}"><span class="chev">▾</span>${g}<span class="n">(${items.length})</span></button><div class="in">${items.map(([r,i])=>row(r,i)).join("")}</div></div>`}).join("");
+  }
+  document.getElementById(state.layout==="classic"?"lyClassic":"lyOrganized").checked=true;
+}
+function save(){try{localStorage.setItem("orgPrefs",JSON.stringify({layout:state.layout,shut:state.shut}))}catch(e){}}
+function showTip(el){
+  const r=R[+el.dataset.i];if(!r)return;
+  tip.innerHTML=fmt(r[4])+`<span class="d">Default: ${r[2]?"on":"off"}</span>`;tip.hidden=false;
+  const pr=pane.getBoundingClientRect(),er=el.getBoundingClientRect();
+  const w=Math.min(320,pr.width-24);tip.style.maxWidth=w+"px";
+  let left=Math.min(er.left-pr.left+26,pr.width-w-12);left=Math.max(8,left);
+  tip.style.left=left+"px";tip.style.top=(er.bottom-pr.top+6)+"px";
+}
+rows.addEventListener("mouseover",e=>{const el=e.target.closest(".row");if(el)showTip(el)});
+rows.addEventListener("mouseleave",()=>{tip.hidden=true});
+rows.addEventListener("focusin",e=>{const el=e.target.closest(".row");if(el)showTip(el)});
+rows.addEventListener("focusout",()=>{tip.hidden=true});
+rows.addEventListener("change",e=>{const k=e.target.dataset.k;if(k)state.on[k]=e.target.checked});
+rows.addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(!b)return;const g=b.dataset.g;state.shut[g]=!state.shut[g];tip.hidden=true;save();render()});
+document.querySelectorAll('input[name=layout]').forEach(x=>x.addEventListener("change",()=>{state.layout=x.value;tip.hidden=true;save();render();showFirst()}));
+const win=document.getElementById("win"),lkD=document.getElementById("lkDark"),lkL=document.getElementById("lkLight");
+function look(light){win.classList.toggle("light",light);lkL.setAttribute("aria-pressed",light);lkD.setAttribute("aria-pressed",!light)}
+lkD.addEventListener("click",()=>look(false));lkL.addEventListener("click",()=>look(true));
+function showFirst(){const el=rows.querySelector('.row[data-i="13"]');if(el&&el.offsetParent)showTip(el)}
+render();
+requestAnimationFrame(showFirst);
+}
+</script>
+</body>
+</html>
