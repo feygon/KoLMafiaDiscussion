@@ -72,4 +72,3 @@ Ranges are from `restores.txt`. "Full" means it restores all of your HP or MP.
 - Some of these are probably left out on purpose: path-only (batteries), conditional (personal massager), or too valuable to spend on recovery (sanctified cola).
 - `potion of healing` has no `items.txt` entry under that exact name.
 - `ultracoagulator` is in `restores.txt` with 0 HP and 0 MP.
-- Not listed: April Shower (1000 MP) is a location, and six skills (Gulp Latte, Hibernate, Spirit Vacation, Devour Minions, Laugh It Off, Soul Food) aren't in the skill lists either.
